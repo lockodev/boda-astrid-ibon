@@ -15,6 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbf4ea">
 <meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="img/pp-rosa.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +61,12 @@ h2{font-family:var(--serif);font-size:clamp(2rem,9vw,3.2rem);margin:.2em 0;line-
 #langBtn{position:fixed;top:14px;right:12px;z-index:70;display:none;align-items:center;gap:6px;background:rgba(255,255,255,.92);border:none;
   border-radius:999px;padding:6px 12px 6px 8px;font:900 .78rem 'Nunito',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;color:var(--ink)}
 :root{color-scheme:only light}   /* que el modo oscuro del móvil no la oscurezca */
+:root{color-scheme:only light}
+.tl-luego{margin-top:10px}
 body.opened #langBtn{display:flex}
+#sndBtn{position:fixed;top:14px;left:12px;z-index:70;display:none;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.92);
+  box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:18px;line-height:38px;text-align:center;cursor:pointer;padding:0}
+body.opened #sndBtn{display:block}
 
 /* ===== SOBRE ===== */
 #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:20px;
@@ -285,6 +291,7 @@ footer p{font-family:var(--hand);font-size:1.5rem;margin:.6em 0 0;opacity:.85}
 <div id="progress"></div>
 <canvas id="confetti"></canvas>
 <button id="langBtn" aria-label="Hizkuntza / Idioma"></button>
+<button id="sndBtn" aria-label="Soinua / Sonido">🔊</button>
 
 <!-- ============ SOBRE ============ -->
 <div id="intro">
@@ -297,7 +304,7 @@ footer p{font-family:var(--hand);font-size:1.5rem;margin:.6em 0 0;opacity:.85}
   </div>
   <div class="langs">
     <button data-lang="eu"><span class="fl-eu"></span>Euskara</button>
-    <button data-lang="es"><span class="fl-es"></span>Castellano</button>
+    <button data-lang="es"><span class="fl-es"></span>Español</button>
   </div>
   <div class="hint">Aukeratu hizkuntza · Elige idioma</div>
 </div>
@@ -416,7 +423,7 @@ footer p{font-family:var(--hand);font-size:1.5rem;margin:.6em 0 0;opacity:.85}
   <div class="timeline" id="timeline"><div class="tl-line"><i></i></div></div>
   <div class="place" data-reveal>
     <div class="icon">🏨</div>
-    <h3 data-c="lugar.nombre"></h3>
+    <h3 id="venue"></h3>
     <p data-c="lugar.direccion"></p>
     <br><a class="btn terra" id="mapLink" target="_blank" rel="noopener" data-t="howTo"></a>
     <p class="joke" data-t="joke"></p>
@@ -492,16 +499,16 @@ const CONFIG = {
   eu: { nombre: 'Ibon' },                       // el que vive aquí
   mx: { nombre: 'Ástrid' },                     // la que viene de México
   pasajera: 'Ástrid Lilian Bonales Valle',
-  fecha: '2026-12-20T12:45:00+01:00',          // hora de la ceremonia (hora de aquí)
-  lugar: { nombre: 'Hotel Río Bidasoa', direccion: 'Nafarroa-Behera Kalea, 1 · 20280 Hondarribia (Gipuzkoa)', mapa: 'Hotel Río Bidasoa Hondarribia' },
+  fecha: '2026-12-20T12:45:00+01:00',          // hora de la bienvenida (hora de aquí)
+  lugar: { nombre: { es: 'Hotel Río Bidasoa', eu: 'Rio Bidasoa Hotela' }, direccion: 'Nafarroa-Behera Kalea, 1 · 20280 Hondarribia (Gipuzkoa)', mapa: 'Hotel Río Bidasoa Hondarribia' },
   plan: [
-    { hora: '12:45', icon: '💍', es: 'Ceremonia', eu: 'Ezkontza zeremonia' },
+    { hora: '12:45', icon: '💍', es: 'Bienvenida', eu: 'Ongi etorria', luego: { hora: '13:00', es: 'Ceremonia', eu: 'Ezkontza zeremonia' } },
     { hora: '14:00', icon: '🥂', es: 'Cóctel y pintxos', eu: 'Koktela eta pintxoak' },
-    { hora: '15:00', icon: '🍽️', es: 'Banquete', eu: 'Bazkaria' },
+    { hora: '15:15', icon: '🍽️', es: 'Banquete', eu: 'Bazkaria' },
     { hora: '', icon: '💃', es: 'Sobremesa… y lo que surja', eu: 'Bazkalondoa… eta sortzen dena' }
   ],
   origen:  { ciudad: 'Mazatlán', codigo: 'MZT', zona: 'America/Mazatlan' },
-  destino: { ciudad: 'Donosti',  codigo: 'EAS', zona: 'Europe/Madrid' },
+  destino: { ciudad: 'Donostia', codigo: 'EAS', zona: 'Europe/Madrid' },
   km: 9350,
   confirmarAntes: { es: '7 de diciembre', eu: 'abenduaren 7a' },
   telefono: '34626917669',                      // WhatsApp para confirmaciones y canciones
@@ -513,7 +520,7 @@ const CONFIG = {
     ['Budapest', '', 1, 2026], ['Viena', '', 1, 2026], ['Praga', '', 1, 2026], ['Anoeta', '', 1, 2026],
     ['Mazatlán', '', 3, 2026], ['Mazatlán', '', 8, 2026]
   ].map(([es, eu, mes, anio], i) => ({ src: `img/fotos/h${String(i + 1).padStart(2, '0')}.jpg`, lugar: { es, eu: eu || es }, mes, anio })),
-  fotoMs: 1100,                                 // cada cuánto cae una foto (milisegundos)
+  fotoMs: 1470,                                 // cada cuánto cae una foto (milisegundos)
   caras: { eu: '', mx: '' }                     // fotos de cara para las chinchetas del mapa (opcional)
 };
 CONFIG.pareja = `${CONFIG.mx.nombre} & ${CONFIG.eu.nombre}`;
@@ -562,34 +569,34 @@ const T = {
     addCal: '📅 Añadir al calendario', love: 'Con todo nuestro amor,',
     wa: (yes, d) => `¡Hola, ${A} e ${I}! 💌\n${yes ? '✅ ¡SÍ, allí estaremos!' : '❌ No podremos ir 😢'}\n👤 ${d.nombre}\n👥 Adultos: ${d.adultos} · Niños: ${d.ninos}` +
       (yes ? `\n🧒 Menús infantiles: ${d.menus}\n🥗 Intolerancias/alergias: ${d.intol || 'ninguna'}` : '') + (d.coment ? `\n💬 ${d.coment}` : ''),
-    calText: `Boda de ${A} e ${I} 💍`, calDetails: 'Ceremonia 12:45 · Cóctel 14:00 · Banquete 15:00',
+    calText: `Boda de ${A} e ${I} 💍`, calDetails: 'Bienvenida 12:45 · Ceremonia 13:00 · Cóctel 14:00 · Banquete 15:15',
     months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     days: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
     dateLong: (y, m, d, w) => `${w[0].toUpperCase() + w.slice(1)}, ${d} de ${m} de ${y}`
   },
   eu: {
-    letterSub: 'zerbait kontatu nahi dizute…',
+    letterSub: 'Gauza bat kontatu nahi dizugu…',
     heroKicker: '🎉 Adi, albiste itzela! 🎉', stamp: 'Ezkondu egingo gara!', late: 'Mexikotik Euskal Herrira, maitasunez 💚', scroll: 'Irristatu behera',
     cap0: `<span>Bazen behin <em>${I}</em>,</span><span>Donostian 🌧️</span>`,
     cap1: `<span>…eta <em>${A}</em>,</span><span>Mazatlánen ☀️</span>`,
     cap2: `<span>Bien artean:</span><span><em>9.350 km</em> eta ozeano bat</span>`,
-    cap3: `<span>Lehenik, ${I}ek ozeanoa zeharkatu zuen…</span>`,
+    cap3: `<span>Aurrena, ${I}ek ozeanoa zeharkatu zuen…</span>`,
     cap4: `<span>…gero ${A} etorri zen…</span>`,
     cap5: `<span>…berriro ${I}…</span>`,
     cap6: `<span>…eta berriro ${A}…</span>`,
     cap7: `<span>…eta ${I}, bi aldiz jarraian! 😅</span><small>(eta beti itzulerako txartelarekin)</small>`,
-    cap8: `<span>Harik eta egun batean…</span>`,
+    cap8: `<span>Baina, egun batean…</span>`,
     cap9: `<em>Joateko txartela soilik!</em><span>Oraingoan, geratzeko 💚</span>`,
     sea: 'Ozeano Atlantikoa', mx: 'MEXIKO', sTrips: 'bidaia', sCalls: 'bideodei',
     clocks: (a, b) => `🕐 Mazatlán ${a} · Donostia ${b}`, clocksSame: t => `🕐 Azkenean, ordu-eremu berean: ${t}`,
     pTitle: '✈️ ONTZIRATZE-TXARTELA', pName: 'Bidaiaria', pFrom: 'Nondik', pTo: 'Nora', pSeat: 'Eserlekua', pBack: 'Itzulera',
-    pBackVal: 'Oporretan bakarrik 😉', pStamp: 'JOAN BAKARRIK',
+    pBackVal: 'Oporretan bakarrik 😉', pStamp: 'JOATEKO TXARTELA',
     phKicker: 'Delituaren frogak', phTitle: 'Gure maitasun istorioa', phSub: 'Nola hasi zen dena', phFrame: n => `${n}. argazkia`,
     dKicker: '📝 Idatzi agendan, ez ahazteko!', dTitle: 'Noiz?', uD: 'egun', uH: 'ordu', uS: 'seg',
-    plKicker: 'Egun handia', plTitle: 'Eguneko egitaraua', plSub: 'Dena leku berean, autorik eta presarik gabe 🙌', later: 'Gero',
-    howTo: '📍 Nola heldu', joke: 'Etorri garaiz, mukizapiak lehenengo iristen direnen artean banatuko baitira! 🤧',
+    plKicker: 'Egun handia', plTitle: 'Eguneko egitaraua', plSub: 'Dena leku berean, kotxerik eta presarik gabe 🙌', later: 'Gero',
+    howTo: '📍 Nola iritsi', joke: 'Etorri garaiz, mukizapiak lehenengo iristen direnen artean banatuko baitira! 🤧',
     mKicker: 'Ez da DJrik izango…', mTitle: '…beraz, musika zuek jarriko duzue!',
-    mSub: 'Proposatu falta ezin diren abestiak eta gure zerrendara gehituko ditugu 🎶',
+    mSub: 'Proposatu ezinbestekoak diren abestiak eta gure zerrendara gehituko ditugu 🎶',
     mBall: '👆 ukitu bola',
     mSpotifyPh: '🎧 Hemen agertuko da gure Spotify zerrenda, gonbidapenetik bertatik entzuteko.',
     mCollab: '🎧 Gehitu abestiak Spotifyn', mOr: 'Spotifyrik ez? Proposatu hemen:', mOr2: 'Proposatu zuen abestiak hemen 👇',
@@ -599,7 +606,7 @@ const T = {
     rKicker: 'Milioi bateko galdera', rTitle: 'Etorriko zara?', rDeadline: `Baieztatu <b>${CONFIG.confirmarAntes.eu}</b> baino lehen`,
     yes: 'Bai! 🎉', no: 'Ez', noFinal: 'Ezin dut 😢',
     excuses: ['Ziur? 🤨', 'Pintxoak egongo dira 👀', 'Eta tekila 🌵'], noLast: 'Ados… 😢',
-    yesTitle: 'Ederki! 🥳', noTitle: 'Zer pena! 😢',
+    yesTitle: 'Ederki! 🥳', noTitle: 'Ze pena! 😢',
     fName: 'Izena(k) *', fAdults: 'Helduak', fKids: 'Haurrak', fKidMenu: 'Haurren menuak',
     fIntol: 'Intolerantziak edo alergiak', fComment: 'Besterik? Kontaiguzu', fSend: '💬 Bidali WhatsApp bidez', fChange: 'erantzuna aldatu',
     doneYesT: 'Ia prest! 🎉', doneYes: 'WhatsAppen bidali botoia sakatzea besterik ez da falta. Ezkontzan ikusiko gara!',
@@ -607,10 +614,10 @@ const T = {
     addCal: '📅 Gehitu egutegira', love: 'Maitasun handiz,',
     wa: (yes, d) => `Kaixo, ${A} eta ${I}! 💌\n${yes ? '✅ BAI, han izango gara!' : '❌ Ezin izango gara joan 😢'}\n👤 ${d.nombre}\n👥 Helduak: ${d.adultos} · Haurrak: ${d.ninos}` +
       (yes ? `\n🧒 Haurren menuak: ${d.menus}\n🥗 Intolerantziak/alergiak: ${d.intol || 'bat ere ez'}` : '') + (d.coment ? `\n💬 ${d.coment}` : ''),
-    calText: `${A} eta ${I}en ezkontza 💍`, calDetails: 'Zeremonia 12:45 · Koktela 14:00 · Bazkaria 15:00',
+    calText: `${A} eta ${I}en ezkontza 💍`, calDetails: 'Ongi etorria 12:45 · Zeremonia 13:00 · Koktela 14:00 · Bazkaria 15:15',
     months: ['urtarrila', 'otsaila', 'martxoa', 'apirila', 'maiatza', 'ekaina', 'uztaila', 'abuztua', 'iraila', 'urria', 'azaroa', 'abendua'],
     days: ['igandea', 'astelehena', 'asteartea', 'asteazkena', 'osteguna', 'ostirala', 'larunbata'],
-    dateLong: (y, m, d, w) => `${y}ko ${m.slice(0, -1)}aren ${d}an, ${w}`
+    dateLong: (y, m, d, w) => `${y}ko ${m.slice(0, -1)}aren ${d}an, ${w}n`
   }
 };
 
@@ -646,11 +653,12 @@ function setLang(l) {
   });
   $$('[data-tp]').forEach(el => el.placeholder = T[l][el.dataset.tp]);
   const other = l === 'es' ? 'eu' : 'es';
-  $('#langBtn').innerHTML = FLAGS[other] + (other === 'eu' ? 'EUSKARA' : 'CASTELLANO');
+  $('#langBtn').innerHTML = FLAGS[other] + (other === 'eu' ? 'EUSKARA' : 'ESPAÑOL');
   // fecha
   const mName = L().months[fm - 1], wName = L().days[fw];
   $('#calM').textContent = mName + ' ' + fy; $('#calD').textContent = fd; $('#calW').textContent = wName;
   $('#dateLong').textContent = L().dateLong(fy, mName, fd, wName);
+  $('#venue').textContent = CONFIG.lugar.nombre[l];
   buildTimeline(); updateClocks();
   $$('.tphoto').forEach(el => el.querySelector('.cap').innerHTML = fotoCap(CONFIG.fotos[el.dataset.i]));
   $('#gcal').href = gcalUrl();
@@ -699,6 +707,7 @@ const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, 'triangl
 let noiseBuf;
 const PLOP_NOTES = [523, 587, 659, 784, 880, 1047, 880, 784, 659, 784, 880, 1047, 1175, 1319];   // pentatónica de Do
 function photoPlop(k) {
+  if (SND.fx('foto', .9 + Math.random() * .2, .75 + Math.random() * .25)) return;
   if (!actx) return;
   if (!noiseBuf) {
     noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * .15), actx.sampleRate);
@@ -721,6 +730,92 @@ function photoPlop(k) {
 }
 const sad = () => [392, 370, 349, 330].forEach((f, i) => tone(f, .4, 'triangle', .12, i * .25));
 
+/* ================= audio real: música y efectos ================= */
+const SND = (() => {
+  // canciones largas: se reproducen en streaming (no se cargan enteras en memoria)
+  const SONGS = { fondo: 'sonidos/fondo-marimba.mp3', mx: 'sonidos/viaje-mexico.mp3', eu: 'sonidos/viaje-euskadi.mp3', fiesta: 'sonidos/fiesta.mp3', fotos: 'sonidos/fotos-arpa.mp3' };
+  const VOL = { fondo: .30, mx: .55, eu: .60, fiesta: .50, fotos: .50, avion: .40, ding: .55, papel: .7, foto: .55, confeti: .6 };
+  let on = localStorage.getItem('snd') !== 'off', started = false, master, songs = {}, bufs = {}, avion = null;
+  const want = { fondo: 0, mx: 0, eu: 0, fiesta: 0, fotos: 0, avion: 0 };
+  // la marimba de fondo se aparta sola cuando suena cualquier otra canción
+  const level = k => k === 'fondo' ? (want.fondo && !(want.mx || want.eu || want.fiesta || want.fotos) ? 1 : 0) : want[k];
+  let alive = new Set();          // canciones que siguen avanzando aunque estén en silencio
+  const btn = $('#sndBtn'); btn.textContent = on ? '🔊' : '🔇';
+
+  async function loadBuf(k, url) {
+    try { const r = await fetch(url); bufs[k] = await actx.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+  }
+  // se llama dentro del toque del sobre (así el móvil deja sonar todo después)
+  function start() {
+    if (started || !actx) return; started = true;
+    if (on) actx.resume();          // en el móvil el audio nace "en pausa": hay que arrancarlo dentro del toque
+    master = actx.createGain(); master.gain.value = on ? 1 : 0; master.connect(actx.destination);
+    for (const k in SONGS) {
+      const a = new Audio(SONGS[k]); a.loop = true; a.preload = k === 'fondo' ? 'auto' : 'metadata';
+      const g = actx.createGain(); g.gain.value = 0;
+      actx.createMediaElementSource(a).connect(g).connect(master);
+      songs[k] = { a, g, to: 0 };
+      // "desbloquear" cada canción en el gesto del usuario (necesario en iPhone)
+      a.play().then(() => { if (!level(k) && !alive.has(k)) a.pause(); }).catch(() => {});
+    }
+    loadBuf('papel', 'sonidos/papel.mp3').then(() => fx('papel'));
+    loadBuf('ding', 'sonidos/ding.mp3'); loadBuf('avion', 'sonidos/avion.mp3');
+    loadBuf('foto', 'sonidos/foto.mp3'); loadBuf('confeti', 'sonidos/confeti.mp3');
+    apply();
+  }
+  // efecto corto; rate cambia un poco el tono (para que 14 fotos no suenen idénticas)
+  function fx(k, rate = 1, vol = 1) {
+    if (!started || !bufs[k]) return false;
+    const n = actx.createBufferSource(), g = actx.createGain();
+    n.buffer = bufs[k]; n.playbackRate.value = rate; g.gain.value = VOL[k] * vol; n.connect(g).connect(master); n.start();
+    return true;
+  }
+  let lastConfeti = 0;
+  function confeti() { const t = performance.now(); if (t - lastConfeti > 1500) { lastConfeti = t; fx('confeti'); } }
+  function avionNode() {
+    if (avion || !bufs.avion) return avion;
+    const n = actx.createBufferSource(), g = actx.createGain();
+    n.buffer = bufs.avion; n.loop = true; n.loopStart = .06; n.loopEnd = bufs.avion.duration - .06;
+    g.gain.value = 0; n.connect(g).connect(master); n.start(0, .06);
+    return avion = { n, g };
+  }
+  function apply() {
+    if (!started) return;
+    const t = actx.currentTime;
+    for (const k in songs) {
+      const sg = songs[k], v = level(k) * VOL[k];
+      sg.g.gain.setTargetAtTime(v, t, k === 'mx' || k === 'eu' ? .45 : .7);   // fade in / fade out
+      if ((v > 0 || alive.has(k)) && sg.a.paused) { clearTimeout(sg.to); sg.a.play().catch(() => {}); }
+      if (v === 0 && !alive.has(k) && !sg.a.paused) { clearTimeout(sg.to); sg.to = setTimeout(() => { if (!level(k) && !alive.has(k)) sg.a.pause(); }, 3500); }
+      if (v > 0) clearTimeout(sg.to);
+    }
+    const av = want.avion ? avionNode() : avion;
+    if (av) av.g.gain.setTargetAtTime(want.avion * VOL.avion, t, want.avion ? .25 : .5);
+  }
+  function set(o) { let ch = false; for (const k in o) if (want[k] !== o[k]) { want[k] = o[k]; ch = true; } if (ch) apply(); }
+  function keep(ks) { alive = new Set(ks); apply(); }
+  btn.addEventListener('click', () => {
+    on = !on; localStorage.setItem('snd', on ? 'on' : 'off'); btn.textContent = on ? '🔊' : '🔇';
+    if (master) master.gain.setTargetAtTime(on ? 1 : 0, actx.currentTime, .15);
+    if (actx) on ? actx.resume() : setTimeout(() => !on && actx.suspend(), 400);
+  });
+  // red de seguridad: si el móvil dejó el audio en pausa, cualquier toque lo vuelve a arrancar
+  ['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => {
+    if (started && on && actx.state !== 'running') { actx.resume(); apply(); }
+  }, { passive: true }));
+  // si se sale de WhatsApp o se bloquea el móvil, todo se calla
+  document.addEventListener('visibilitychange', () => {
+    if (!started) return;
+    if (document.hidden) { for (const k in songs) songs[k].a.pause(); actx.suspend(); }
+    else { if (on) actx.resume(); apply(); }
+  });
+  // estado para comprobar (consola: SND.estado())
+  const estado = () => ({ ctx: actx && actx.state, want: { ...want }, alive: [...alive], bufs: Object.keys(bufs),
+    songs: Object.fromEntries(Object.entries(songs).map(([k, v]) => [k, { paused: v.a.paused, t: +v.a.currentTime.toFixed(1), gain: +v.g.gain.value.toFixed(2), ready: v.a.readyState }])),
+    avion: avion ? +avion.g.gain.value.toFixed(2) : null });
+  return { start, fx, confeti, set, keep, estado, get on() { return on; } };
+})();
+
 /* ================= confeti ================= */
 const cv = $('#confetti'), ctx = cv.getContext('2d');
 let parts = [], running = false; const dpr = Math.min(2, devicePixelRatio || 1);
@@ -728,6 +823,7 @@ function resize() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; 
 resize(); addEventListener('resize', resize);
 const COLORS = ['#e8458b', '#2fa36b', '#f2b134', '#2f8fd8', '#8e5bd0', '#e2725b'];
 function burst(x, y, n = 80, spread = 1) {
+  SND.confeti();
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 8) * spread;
     parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
@@ -766,7 +862,9 @@ function openEnvelope(l) {
   if (opened) return; opened = true;
   setLang(l);
   try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-  $('#intro').classList.add('opening'); $('#envelope').classList.add('open'); ding();
+  if (actx && !SND.on) actx.suspend();
+  SND.start(); SND.set({ fondo: 1 });
+  $('#intro').classList.add('opening'); $('#envelope').classList.add('open');
   setTimeout(() => {
     $('#intro').classList.add('gone'); document.body.classList.remove('locked'); document.body.classList.add('opened');
     $('#hero').classList.add('in');
@@ -783,9 +881,11 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 $$('[data-reveal]').forEach(el => io.observe(el));
 new IntersectionObserver(es => es.forEach(e => {
   document.body.classList.toggle('party', e.isIntersecting);   // solo cambia los emojis al tocar
+  SND.set({ fiesta: e.isIntersecting ? 1 : 0, fondo: e.isIntersecting ? 0 : 1 });
 }), { rootMargin: '-40% 0px -40% 0px' }).observe($('#musica'));
 
 /* ================= MAPA: los viajes ================= */
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) SND.keep(['mx', 'eu']); else { SND.keep([]); SND.set({ mx: 0, eu: 0, avion: 0 }); } }), { rootMargin: '200px' }).observe(document.querySelector('#historia'));
 const hist = $('#historia'), trailsG = $('#trails'), plane = $('#plane'), miniHeart = $('#miniHeart');
 const PIN = { I: $('#pinI'), A: $('#pinA') };
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -861,6 +961,16 @@ function story(p) {
     if (tf < 1) { const q = ptOn(FINAL, tf); pos.A = { x: q.x, y: q.y + 40 }; flyPlane(FINAL, tf); planeOn = true; }
     else pos.A = POS.A.away;
   }
+  // música del sitio al que se viaja: mariachi hacia México, txalaparta hacia Euskadi
+  let dest = null;
+  TRIPS.forEach(([w], k) => {
+    const t = seg(p, .15 + k * .09, .24 + k * .09);
+    if (t > 0 && t < 1) dest = (seg(t, .6, 1) > 0) === (w === 'I') ? 'eu' : 'mx';
+  });
+  if (tf > 0 || p >= .70) dest = 'eu';   // desde el billete solo de ida ya suena Euskadi
+  const inMap = hist.getBoundingClientRect().top < innerHeight * .5 && hist.getBoundingClientRect().bottom > innerHeight * .5;
+  if (!inMap) dest = null;
+  SND.set({ mx: dest === 'mx' ? 1 : 0, eu: dest === 'eu' ? 1 : 0, avion: planeOn && inMap ? 1 : 0, fondo: dest || document.body.classList.contains('party') ? 0 : 1 });
   place('I', pos.I, moving === 'I'); place('A', pos.A, moving === 'A');
   if (!planeOn) plane.setAttribute('opacity', 0);
   if (heart) { miniHeart.setAttribute('x', heart.x); miniHeart.setAttribute('y', heart.y); miniHeart.setAttribute('opacity', 1); }
@@ -869,7 +979,9 @@ function story(p) {
   $('#stFl').textContent = done;
   $('#stKm').textContent = (Math.round(legsDone * CONFIG.km / 50) * 50).toLocaleString('es-ES');
 
-  hist.classList.toggle('pass-on', p >= .70 && p < .86);
+  const passOn = p >= .70 && p < .86;
+  if (passOn && !hist.classList.contains('pass-on')) SND.fx('ding');
+  hist.classList.toggle('pass-on', passOn);
   const stamped = p >= .76; hist.classList.toggle('stamped', stamped);
   if (stamped && !stampDone) { stampDone = true; tone(90, .25, 'square', .15); }
   if (!stamped) stampDone = false;
@@ -903,7 +1015,7 @@ async function dropPhotos() {
   clearTable(); const run = dropRun;
   await fotosReady; if (run !== dropRun) return;
   const W = table.clientWidth, H = table.clientHeight;
-  const step = CONFIG.fotoMs, dur = 720, capH = 44, padX = 18;
+  const step = CONFIG.fotoMs, dur = 960, capH = 44, padX = 18;
   // caen en orden, desde arriba, y se van apilando en el centro de la mesa
   CONFIG.fotos.forEach((f, k) => {
     const im = fotoImgs[k], ar = (im.naturalWidth || 4) / (im.naturalHeight || 3);
@@ -931,7 +1043,7 @@ async function dropPhotos() {
       if (run !== dropRun) return;
       table.appendChild(el);
       el.animate(kf, { duration: dur, fill: 'forwards' });
-      dropTimers.push(setTimeout(() => { if (run === dropRun) photoPlop(k); }, dur * .72));   // suena al posarse
+      dropTimers.push(setTimeout(() => { if (run === dropRun) photoPlop(k); }, dur * .72 - 170));   // suena al posarse
     }, k * step));
   });
 }
@@ -939,6 +1051,7 @@ new IntersectionObserver(es => es.forEach(e => {
   if (e.intersectionRatio >= .6 && !table.dataset.on) { table.dataset.on = '1'; dropPhotos(); }
   else if (e.intersectionRatio === 0 && table.dataset.on) { delete table.dataset.on; clearTable(); }
 }), { threshold: [0, .6] }).observe(table);
+new IntersectionObserver(es => es.forEach(e => SND.set({ fotos: e.isIntersecting ? 1 : 0 })), { rootMargin: '-30% 0px -30% 0px' }).observe($('#mesa'));
 table.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ================= PLAN DEL DÍA ================= */
@@ -947,7 +1060,8 @@ function buildTimeline() {
   $$('.tl-item').forEach(n => n.remove());
   CONFIG.plan.forEach(it => {
     const d = document.createElement('div'); d.className = 'tl-item'; d.setAttribute('data-reveal', '');
-    d.innerHTML = `<div class="tl-icon">${it.icon}</div><div class="tl-txt"><div class="tl-time">${it.hora ? it.hora + ' h' : L().later}</div><b>${it[lang]}</b></div>`;
+    const line = x => `<div class="tl-time">${x.hora ? x.hora + ' h' : L().later}</div><b>${x[lang]}</b>`;
+    d.innerHTML = `<div class="tl-icon">${it.icon}</div><div class="tl-txt">${line(it)}${it.luego ? '<div class="tl-luego">' + line(it.luego) + '</div>' : ''}</div>`;
     timeline.appendChild(d); io.observe(d);
   });
 }
@@ -1142,7 +1256,7 @@ function gcalUrl() {
   const end = new Date(fecha.getTime() + 8 * 3600e3);
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Europe/Madrid' +
     '&text=' + encodeURIComponent(L().calText) + '&dates=' + z(fecha) + '/' + z(end) +
-    '&location=' + encodeURIComponent(CONFIG.lugar.nombre + ', ' + CONFIG.lugar.direccion) + '&details=' + encodeURIComponent(L().calDetails);
+    '&location=' + encodeURIComponent(CONFIG.lugar.nombre[lang] + ', ' + CONFIG.lugar.direccion) + '&details=' + encodeURIComponent(L().calDetails);
 }
 
 /* ================= arranque ================= */
