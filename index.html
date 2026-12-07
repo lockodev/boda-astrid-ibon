@@ -105,7 +105,7 @@ body.opened #sndBtn{display:block}
 .garland span{display:block;margin:0 -1vw;transform:translateY(-110%);transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
 #hero.in .garland span{transform:none}
 .garland span:nth-child(2){transition-delay:.1s}.garland span:nth-child(3){transition-delay:.2s}.garland span:nth-child(4){transition-delay:.3s}.garland span:nth-child(5){transition-delay:.4s}
-.garland img{display:block;width:30vw;max-width:170px;transform-origin:50% 0;animation:flagSwing 3s ease-in-out infinite alternate;filter:drop-shadow(0 5px 4px rgba(0,0,0,.12))}
+.garland img{display:block;width:30vw;max-width:170px;transform-origin:50% 0;animation:flagSwing 3s ease-in-out infinite alternate;filter:var(--ppShadow)}
 .garland span:nth-child(even) img{animation-delay:-1.5s}
 @keyframes flagSwing{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
 .petal{position:absolute;top:-40px;font-size:22px;animation:fall linear infinite;opacity:.8;pointer-events:none}
@@ -282,7 +282,9 @@ body.opened #sndBtn{display:block}
 #doneBox{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px;animation:popIn .5s cubic-bezier(.3,1.5,.5,1)}
 #doneBox h3{font-family:var(--serif);font-size:1.9rem;margin:0}
 footer{padding:30px 20px 70px;text-align:center}
-footer img{width:min(70vw,300px);transform-origin:50% 0;animation:flagSwing 3s ease-in-out infinite alternate}
+footer img{width:min(70vw,300px);transform-origin:50% 0;animation:flagSwing 3s ease-in-out infinite alternate;filter:var(--ppShadow)}
+/* papel picado blanco: un filo finito para recortarlo del fondo crema + sombra suave debajo */
+:root{--ppShadow:drop-shadow(0 0 .6px rgba(110,80,50,.45)) drop-shadow(0 7px 6px rgba(110,80,50,.18))}
 footer p{font-family:var(--hand);font-size:1.5rem;margin:.6em 0 0;opacity:.85}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
@@ -486,7 +488,7 @@ footer p{font-family:var(--hand);font-size:1.5rem;margin:.6em 0 0;opacity:.85}
 </section>
 
 <footer>
-  <img src="img/pp-rosa.png" alt="" draggable="false">
+  <img src="img/pp-blanco.png" alt="" draggable="false">
   <p><span data-t="love"></span><br><b data-c="pareja"></b> 💛<br>Eskerrik asko!</p>
 </footer>
 </main>
@@ -671,7 +673,7 @@ $('#langBtn').addEventListener('click', () => { setLang(lang === 'es' ? 'eu' : '
   let i = 0;
   const word = w => [...w].map(ch => `<span class="l" style="--i:${i++}">${ch}</span>`).join('');
   $('#names').innerHTML = word(A) + '<span class="amp">&amp;</span>' + word(I);
-  $('#garland').innerHTML = ['amarillo', 'verde', 'rosa', 'azul', 'morado'].map(c => `<span><img src="img/pp-${c}.png" alt="" draggable="false"></span>`).join('');
+  $('#garland').innerHTML = ['blanco', 'blanco', 'blanco', 'blanco', 'blanco'].map(c => `<span><img src="img/pp-${c}.png" alt="" draggable="false"></span>`).join('');
   for (let k = 0; k < 14; k++) {
     const p = document.createElement('span'); p.className = 'petal';
     p.textContent = ['🌸', '🌼', '💮', '🍃'][k % 4];
